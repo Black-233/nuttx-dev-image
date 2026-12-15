@@ -6,15 +6,14 @@ FROM debian:trixie-slim
 # Prerequisites
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
-    bison flex gettext texinfo libncurses5-dev libncursesw5-dev xxd \
     curl ca-certificates \
-    git gperf automake libtool pkg-config build-essential genromfs \
-    libgmp-dev libmpc-dev libmpfr-dev libisl-dev binutils-dev libelf-dev \
-    libexpat1-dev gcc-multilib g++-multilib picocom u-boot-tools util-linux \
-    python3 python3-pip python3-venv \
-    ccache bear clangd clang-format openocd gdb-multiarch \
-    kconfig-frontends-nox \
-    ripgrep && \
+    git build-essential pkg-config genromfs \
+    libncurses5-dev libncursesw5-dev \
+    u-boot-tools util-linux xxd \
+    python3 python3-venv \
+    openocd \
+    ccache bear clangd clang-format \
+    kconfig-frontends-nox && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
 RUN python3 -m venv /opt/venv && \
@@ -27,6 +26,11 @@ RUN mkdir -p /tools/riscv-none-elf-gcc && \
     | tar -C /tools/riscv-none-elf-gcc --strip-components 1 -xz
 
 ENV PATH="/tools/riscv-none-elf-gcc/bin:$PATH"
+
+# ESP32 NuttX blobs
+RUN mkdir -p /tools/blobs/esp-bins && cd /tools/blobs/esp-bins \
+    && curl -s -L "https://github.com/espressif/esp-nuttx-bootloader/releases/download/latest/bootloader-esp32c3.bin" -o bootloader-esp32c3.bin \
+    && curl -s -L "https://github.com/espressif/esp-nuttx-bootloader/releases/download/latest/partition-table-esp32c3.bin" -o partition-table-esp32c3.bin
 
 # ccache
 RUN mkdir -p /ccache /tools/ccache/bin && \
