@@ -1,9 +1,7 @@
 # Containerfile
 # author: melon
 
-FROM ubuntu:24.04
-
-ARG DEBIAN_FRONTEND=noninteractive
+FROM debian:trixie-slim
 
 # Prerequisites
 RUN apt-get update && \
@@ -15,8 +13,7 @@ RUN apt-get update && \
     libexpat1-dev gcc-multilib g++-multilib picocom u-boot-tools util-linux \
     python3 python3-pip python3-venv \
     ccache bear clangd clang-format openocd gdb-multiarch \
-    ripgrep fd-find && \
-    ln -sf "$(which fdfind)" /usr/local/bin/fd && \
+    ripgrep && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
 RUN python3 -m venv /opt/venv && \
@@ -33,8 +30,8 @@ ENV PATH="/tools/riscv-none-elf-gcc/bin:$PATH"
 # ccache
 RUN mkdir -p /ccache /tools/ccache/bin && \
     chmod 777 /ccache && \
-    ln -sf /usr/bin/ccache /tools/ccache/bin/riscv-none-elf-gcc && \
-    ln -sf /usr/bin/ccache /tools/ccache/bin/riscv-none-elf-g++
+    ln -sf $(which ccache) /tools/ccache/bin/riscv-none-elf-gcc && \
+    ln -sf $(which ccache) /tools/ccache/bin/riscv-none-elf-g++
 
 ENV PATH="/tools/ccache/bin:$PATH" \
     CCACHE_DIR="/ccache"
