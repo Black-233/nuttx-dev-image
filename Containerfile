@@ -13,6 +13,7 @@ RUN apt-get update && \
     libexpat1-dev gcc-multilib g++-multilib picocom u-boot-tools util-linux \
     python3 python3-pip python3-venv \
     ccache bear clangd clang-format openocd gdb-multiarch \
+    kconfig-frontends \
     ripgrep && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
